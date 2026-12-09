@@ -5,7 +5,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <!-- v7.36.1 -->
+  <!-- v7.37.0 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Conteos de Poda — AADV 2026</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -366,8 +366,8 @@
     <div class="esp-card esp-cir" style="opacity:.6" onclick="cosEntrar('cir')">
       <div class="esp-icon">🟣</div><div><div class="esp-name">Ciruelo</div><div class="esp-desc">Próximamente</div></div><div class="esp-arr">›</div>
     </div>
-    <div class="esp-card esp-duz" style="opacity:.6" onclick="cosEntrar('duz')">
-      <div class="esp-icon">🍑</div><div><div class="esp-name">Durazno</div><div class="esp-desc">Próximamente</div></div><div class="esp-arr">›</div>
+    <div class="esp-card esp-duz" onclick="cosEntrar('duz')">
+      <div class="esp-icon">🍑</div><div><div class="esp-name">Durazno</div><div class="esp-desc">Calidad, rendimiento y avance</div></div><div class="esp-arr">›</div>
     </div>
   </div>
   <div id="cos-root" style="display:none" style="padding:12px 14px 40px;max-width:560px;margin:0 auto"></div>
@@ -4052,6 +4052,8 @@ const CFG={
   form:[['herida_abierta','Heridas abiertas'],['hoja_pal','Frutos con hoja/pal'],['bajo_calibre','Frutos bajo calibre'],['fuera_color','Falta de color']],
   nota:'La sumatoria suma los 4 defectos.'}
 };
+CFG.duz=Object.assign({},CFG.nec,{nom:'Durazno',cuart:()=>CDUZ});
+const LIBRE=()=>ESP==='nec'||ESP==='duz';
 let ESP='cer',DEFK=CFG.cer.DEFK,DEF=CFG.cer.DEF,RD=CFG.cer.RD,UMB=CFG.cer.UMB;
 const CUART=()=>CFG[ESP].cuart();
 const COLS_CAL='id,timestamp,cuartel,variedad,cosechador,supervisor,contratista,contador,n_frutos,hoja_pal,sin_pedicelo,partidura,machucon,fuera_color,pudricion,herida_abierta,bajo_calibre,materia_vegetal,llenado_bandeja,unidad_control,observaciones,con_foto';
@@ -4220,8 +4222,8 @@ function cosIngHtml(){
   h+=`<div class="form-body">${comunes()}`;
   if(S.tipo==='cal'){
     h+=`<div style="font-size:11px;color:var(--tm);font-family:var(--mo);margin:4px 0 8px">Revisa una muestra de frutos y anota cuántos presentan cada problema.</div>`;
-    h+=ESP==='nec'?fld('Total de frutos de la muestra (todos los del capacho)','cos-nf','number','Ej: 120','oninput="cosCalTot()"'):fld('Muestra (n° de frutos) — siempre 50','cos-nf','number','50','value="50" oninput="cosCalTot()"');
-    h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${CFG[ESP].form.map(([k,l])=>fld(ESP==='nec'?l+' <span id="cos-pc-'+k+'"></span>':l,FID[k],'number','0','oninput="cosCalTot()"')).join('')}</div>`;
+    h+=LIBRE()?fld('Total de frutos de la muestra (todos los del capacho)','cos-nf','number','Ej: 120','oninput="cosCalTot()"'):fld('Muestra (n° de frutos) — siempre 50','cos-nf','number','50','value="50" oninput="cosCalTot()"');
+    h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${CFG[ESP].form.map(([k,l])=>fld(LIBRE()?l+' <span id="cos-pc-'+k+'"></span>':l,FID[k],'number','0','oninput="cosCalTot()"')).join('')}</div>`;
     h+=`<div id="cos-caltot" style="font-family:var(--mo);font-size:12px;color:${PD};background:${PC};border-radius:8px;padding:8px 10px;margin-bottom:10px">Suma de defectos: 0%</div>`;
     h+=`<div class="fgrp" style="margin-bottom:10px"><label class="flbl">SIN HOJAS EN EL TOTE</label><select class="finp" id="cos-mv"><option value="">Seleccionar...</option><option>Cumple</option><option>No cumple</option></select></div><div class="fgrp" style="margin-bottom:10px"><label class="flbl">Llenado de bandeja</label><select class="finp" id="cos-llen"><option value="">Seleccionar...</option><option>Cumple</option><option>No cumple</option></select></div>`;
   }else if(S.tipo==='ren'){
@@ -4360,7 +4362,7 @@ function cosImgResumen(rows,fecha,hora){
   const cell=(t,px,y,w,h,bg,o)=>{o=o||{};x.fillStyle=bg||'#fff';x.fillRect(px,y,w,h);x.strokeStyle='#c9ccd3';x.lineWidth=1;x.strokeRect(px+.5,y+.5,w-1,h-1);x.fillStyle=o.col||'#111';x.font=(o.font||'13px Arial, sans-serif');x.textBaseline='middle';x.textAlign=o.al||'center';const tx=o.al==='left'?px+6:px+w/2;if(Array.isArray(t)){t.forEach((l,i)=>x.fillText(l,tx,y+h/2+(i-(t.length-1)/2)*15));}else x.fillText(o.nofit?t:fit(t,w),tx,y+h/2);};
   x.strokeStyle='#111';x.lineWidth=1;x.strokeRect(12.5,6.5,W-25,42);
   x.fillStyle='#111';x.font='bold 18px Arial, sans-serif';x.textAlign='left';x.textBaseline='middle';
-  x.fillText('CONTROL DE CALIDAD EN COSECHA'+(ESP==='nec'?' · NECTARÍN':''),24,28);x.textAlign='right';x.fillText(fecha.split('-').reverse().join('-')+'  ·  '+hora,W-24,28);
+  x.fillText('CONTROL DE CALIDAD EN COSECHA'+(ESP==='cer'?'':' · '+CFG[ESP].nom.toUpperCase()),24,28);x.textAlign='right';x.fillText(fecha.split('-').reverse().join('-')+'  ·  '+hora,W-24,28);
   let y=54;
   // Promedio de defectos por variedad
   x.fillStyle='#F3E8F7';x.fillRect(12,y,W-24,BH);x.fillStyle='#5B1F6E';x.font='bold 15px Arial, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('PROMEDIO DE DEFECTOS POR VARIEDAD',20,y+BH/2);y+=BH;
@@ -4494,7 +4496,7 @@ function keep(){const o={};['cos-cua','cos-cosr','cos-uc','cos-sup','cos-comp','
 function restore(o){Object.keys(o).forEach(i=>{const el=document.getElementById(i);if(el)el.value=o[i];});}
 window.cosCalTot=function(){
   const n=num(val('cos-nf'))||0;let s=0;DEFK.forEach(k=>{s+=num(val(FID[k]))||0;});
-  if(ESP==='nec')CFG.nec.form.forEach(([k])=>{const sp=document.getElementById('cos-pc-'+k);if(!sp)return;const d=num(val(FID[k]));
+  if(LIBRE())CFG[ESP].form.forEach(([k])=>{const sp=document.getElementById('cos-pc-'+k);if(!sp)return;const d=num(val(FID[k]));
     if(!n||d===null||val(FID[k])===''){sp.textContent='';sp.style.cssText='';return;}
     const v=Math.round(d/n*1000)/10;sp.textContent=String(v).replace('.',',')+'%';
     sp.style.cssText='display:inline-block;margin-left:6px;padding:1px 8px;border-radius:6px;font-weight:700;font-size:12px;color:#111;background:'+colorDe(k,v);});
@@ -4523,7 +4525,7 @@ window.cosGuardar=async function(){
   if(error){toast('⚠ No se pudo guardar: '+(error.message||'error'),'warn');return;}
   toast('✓ Registro guardado');
   S.data={};S.foto=null;S.fotoMini=null;const fp=document.getElementById('cos-foto-prev');if(fp)fp.innerHTML='';['cos-foto','cos-foto-cam'].forEach(id=>{const fi=document.getElementById(id);if(fi)fi.value='';});
-  const ids=t==='cal'?[...(ESP==='nec'?['cos-nf']:[]),'cos-d1','cos-d2','cos-d3','cos-d4','cos-d5','cos-d6','cos-d7','cos-d8','cos-obs']:t==='ren'?['cos-bins','cos-kg','cos-hr','cos-obs']:['cos-hil','cos-pla','cos-dej','cos-cai','cos-dan','cos-obs'];
+  const ids=t==='cal'?[...(LIBRE()?['cos-nf']:[]),'cos-d1','cos-d2','cos-d3','cos-d4','cos-d5','cos-d6','cos-d7','cos-d8','cos-obs']:t==='ren'?['cos-bins','cos-kg','cos-hr','cos-obs']:['cos-hil','cos-pla','cos-dej','cos-cai','cos-dan','cos-obs'];
   ids.forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
   if(t==='cal')cosCalTot();
   cosMisRegistros();
@@ -4624,7 +4626,7 @@ function cosAvHtml(){
   const a=S.data.ren;if(!a)return`<div class="empty"><button class="sbtn-g" style="background:${P}" onclick="cosCargar()">Cargar avance</button></div>`;
   if(!a.length)return'<div class="empty"><i class="ti ti-basket"></i><br>Aún no hay kilos registrados.</div>';
   const porC=grp(a,'cuartel');
-  const metaDe=c=>{if(ESP==='nec'){const p=PROD_NEC.find(x=>x[0]===c);return p?p[2]*p[5]:null;}const p=PROD_CER.find(x=>x[0]===c);return p?p[6]:null;};
+  const metaDe=c=>{if(ESP==='duz'){const p=PROD_DUZ.find(x=>x[0]===c);return p?p[4]:null;}if(ESP==='nec'){const p=PROD_NEC.find(x=>x[0]===c);return p?p[2]*p[5]:null;}const p=PROD_CER.find(x=>x[0]===c);return p?p[6]:null;};
   const todos=[...new Set([...CUART().map(c=>c.n),...Object.keys(porC)])].filter(c=>porC[c]||metaDe(c));
   let totKg=0,totMeta=0;
   const rows=todos.sort((x,y)=>x.localeCompare(y,'es',{numeric:true})).map(c=>{
